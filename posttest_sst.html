@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post-test SST — Sauveteur Secouriste du Travail</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#F4FAF7;min-height:100vh;display:flex;flex-direction:column}
+  .app{min-height:100vh;display:flex;flex-direction:column;background:#F4FAF7}
+
+  /* TOPBAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:#ffffff;border-bottom:2px solid #C0DD97}
+  .sst-logo{display:flex;align-items:center;gap:10px}
+  .sst-cross{width:40px;height:40px;background:#1D9E75;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .sst-cross svg{width:22px;height:22px}
+  .sst-label{display:flex;flex-direction:column;line-height:1.15}
+  .sst-label .sst-title{font-size:16px;font-weight:700;color:#085041;letter-spacing:0.06em}
+  .sst-label .sst-sub{font-size:11px;color:#1D9E75;letter-spacing:0.02em}
+  .q-counter{font-size:13px;color:#3B6D11;background:#EAF3DE;padding:6px 16px;border-radius:20px;font-weight:600;display:none}
+  .topbar-spacer{width:140px}
+
+  /* PROGRESS */
+  .prog-wrap{height:5px;background:#C0DD97}
+  .prog-fill{height:5px;background:#1D9E75;transition:width 0.5s cubic-bezier(.4,0,.2,1);width:0%}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
+  .screen{width:100%;max-width:640px}
+
+  /* INTRO */
+  .intro-screen{text-align:center;padding:24px 0}
+  .intro-badge{display:inline-flex;align-items:center;gap:8px;background:#ffffff;border:2px solid #9FE1CB;border-radius:20px;padding:7px 20px;margin-bottom:24px}
+  .intro-badge .ib-icon{width:20px;height:20px;color:#1D9E75}
+  .intro-badge span{font-size:13px;color:#085041;font-weight:600}
+  .intro-screen h1{font-size:30px;font-weight:700;color:#085041;margin-bottom:12px;line-height:1.3}
+  .intro-screen p{font-size:15px;color:#3B6D11;line-height:1.7;margin-bottom:30px;max-width:500px;margin-left:auto;margin-right:auto}
+  .meta-row{display:flex;gap:12px;justify-content:center;margin-bottom:36px;flex-wrap:wrap}
+  .meta-pill{display:flex;align-items:center;gap:8px;background:#ffffff;border:2px solid #9FE1CB;border-radius:20px;padding:8px 18px;font-size:13px;color:#085041;font-weight:500}
+  .meta-pill svg{width:16px;height:16px;color:#1D9E75;flex-shrink:0}
+  .btn-start{display:inline-flex;align-items:center;gap:10px;background:#1D9E75;color:white;border:none;border-radius:12px;padding:16px 40px;font-size:16px;font-weight:700;cursor:pointer;transition:background 0.15s;letter-spacing:0.01em}
+  .btn-start:hover{background:#0F6E56}
+  .btn-start svg{width:18px;height:18px}
+
+  /* QUESTION */
+  .q-screen{display:none}
+  .scenario-bar{display:none;align-items:flex-start;gap:10px;background:#EBF4FF;border:1.5px solid #85B7EB;border-radius:12px;padding:13px 16px;margin-bottom:20px}
+  .scenario-bar svg{width:20px;height:20px;color:#185FA5;flex-shrink:0;margin-top:1px}
+  .scenario-bar p{font-size:14px;color:#0C447C;line-height:1.55}
+  .q-text{font-size:22px;font-weight:700;color:#085041;line-height:1.45;margin-bottom:24px}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{display:flex;align-items:center;gap:14px;padding:15px 20px;border:2px solid #9FE1CB;border-radius:13px;background:#ffffff;cursor:pointer;transition:all 0.15s;text-align:left;width:100%}
+  .opt:hover:not(:disabled){background:#F4FAF7;border-color:#1D9E75}
+  .opt-letter{width:34px;height:34px;border-radius:50%;border:2px solid #9FE1CB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#3B6D11;flex-shrink:0;transition:all 0.15s;background:#EAF3DE}
+  .opt-txt{font-size:15px;color:#27500A;line-height:1.4;font-weight:500}
+  .opt.correct{background:#EAF3DE;border-color:#639922}
+  .opt.correct .opt-letter{background:#1D9E75;border-color:#1D9E75;color:white}
+  .opt.wrong{background:#FCEBEB;border-color:#A32D2D}
+  .opt.wrong .opt-letter{background:#A32D2D;border-color:#A32D2D;color:white}
+  .opt.wrong .opt-txt{color:#501313}
+  .opt.reveal{background:#EAF3DE;border-color:#639922;opacity:0.6}
+  .opt.reveal .opt-letter{background:#1D9E75;border-color:#1D9E75;color:white}
+  .opt.reveal .opt-txt{color:#27500A}
+  .opt:disabled{cursor:default}
+  .feedback-box{margin-top:16px;padding:14px 18px;border-radius:11px;font-size:14px;line-height:1.65;display:none;align-items:flex-start;gap:10px}
+  .feedback-box.ok{background:#EAF3DE;color:#27500A;display:flex;border:1.5px solid #97C459}
+  .feedback-box.ko{background:#FCEBEB;color:#501313;display:flex;border:1.5px solid #F09595}
+  .feedback-box svg{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+
+  /* NAV BAR */
+  .nav-bar{display:none;align-items:center;justify-content:space-between;padding:14px 32px;background:#ffffff;border-top:2px solid #C0DD97}
+  .btn-prev{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border:2px solid #9FE1CB;border-radius:9px;background:#F4FAF7;color:#3B6D11;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s;visibility:hidden}
+  .btn-prev:hover{background:#EAF3DE}
+  .btn-prev svg{width:16px;height:16px}
+  .dots{display:flex;gap:6px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:#C0DD97;transition:all 0.25s}
+  .dot.done{background:#1D9E75}
+  .dot.active{background:#1D9E75;width:24px;border-radius:5px}
+  .dot.wrong-d{background:#E24B4A}
+  .btn-next{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;border:none;border-radius:9px;background:#1D9E75;color:white;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.15s}
+  .btn-next:hover{background:#0F6E56}
+  .btn-next:disabled{background:#C0DD97;color:#F4FAF7;cursor:default}
+  .btn-next svg{width:16px;height:16px}
+
+  /* SCORE */
+  .score-screen{display:none;text-align:center;padding:20px 0}
+  .score-circle{width:130px;height:130px;border-radius:50%;border:4px solid #1D9E75;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 22px}
+  .score-num{font-size:42px;font-weight:700;color:#1D9E75}
+  .score-sub{font-size:13px;color:#3B6D11;font-weight:500}
+  .score-title{font-size:22px;font-weight:700;color:#085041;margin-bottom:10px}
+  .score-msg{font-size:15px;color:#3B6D11;margin-bottom:24px;line-height:1.7;max-width:500px;margin-left:auto;margin-right:auto}
+  .review-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+  .rv-dot{width:40px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;gap:2px}
+  .rv-ok{background:#EAF3DE;color:#27500A;border:1.5px solid #97C459}
+  .rv-ko{background:#FCEBEB;color:#501313;border:1.5px solid #F09595}
+  .rv-dot svg{width:15px;height:15px}
+  .btn-restart{display:inline-flex;align-items:center;gap:9px;background:#1D9E75;color:white;border:none;border-radius:11px;padding:14px 32px;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.15s}
+  .btn-restart:hover{background:#0F6E56}
+  .btn-restart svg{width:17px;height:17px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="sst-logo">
+      <div class="sst-cross">
+        <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="2" width="4" height="18" rx="1.8" fill="white"/>
+          <rect x="2" y="9" width="18" height="4" rx="1.8" fill="white"/>
+        </svg>
+      </div>
+      <div class="sst-label">
+        <span class="sst-title">SST</span>
+        <span class="sst-sub">Sauveteur Secouriste du Travail</span>
+      </div>
+    </div>
+    <div class="q-counter" id="q-counter">Question <span id="q-n">1</span> / 10</div>
+    <div class="topbar-spacer"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="screen">
+
+      <!-- INTRO -->
+      <div class="intro-screen" id="intro">
+        <div class="intro-badge">
+          <svg class="ib-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Post-test de validation</span>
+        </div>
+        <h1>Avez-vous acquis les bons réflexes ?</h1>
+        <p>À l'issue de la formation, répondez à ces 10 questions pour vérifier vos acquis. Chaque bonne réponse valide un geste ou un réflexe essentiel du SST.</p>
+        <div class="meta-row">
+          <div class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg>
+            10 questions
+          </div>
+          <div class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ~5 minutes
+          </div>
+          <div class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Individuel
+          </div>
+        </div>
+        <button class="btn-start" onclick="startQuiz()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Valider mes acquis
+        </button>
+      </div>
+
+      <!-- QUESTION -->
+      <div class="q-screen" id="q-screen">
+        <div class="scenario-bar" id="scenario">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p id="scenario-txt"></p>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="opts" id="opts"></div>
+        <div class="feedback-box" id="feedback"></div>
+      </div>
+
+      <!-- SCORE -->
+      <div class="score-screen" id="score-screen">
+        <div class="score-circle">
+          <div class="score-num" id="sc-num"></div>
+          <div class="score-sub">/ 10</div>
+        </div>
+        <div class="score-title" id="sc-title"></div>
+        <div class="score-msg" id="sc-msg"></div>
+        <div class="review-row" id="review-row"></div>
+        <button class="btn-restart" onclick="restart()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+          Recommencer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar" id="nav-bar">
+    <button class="btn-prev" id="btn-prev" onclick="go(-1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Précédente
+    </button>
+    <div class="dots" id="dots"></div>
+    <button class="btn-next" id="btn-next" onclick="nextOrFinish()">
+      Suivante
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const Q=[
+  {s:"Vous arrivez sur les lieux d'un accident en atelier.",q:"Quelle est la toute première action à effectuer ?",o:["Appeler le 15 immédiatement","Analyser la situation et s'assurer que la zone est sûre","Prendre en charge la victime sans attendre","Demander aux collègues de s'écarter"],a:1,f:"La première étape est PROTÉGER : analyser les risques pour ne pas devenir soi-même une victime. On n'intervient qu'une fois la zone sécurisée."},
+  {s:"Un collègue est inconscient et ne répond pas à vos appels.",q:"Comment vérifier s'il respire ?",o:["Lui prendre le pouls au poignet","Observer le souffle pendant 10 secondes max, écouter et regarder si la poitrine se soulève","Lui pincer le bras pour provoquer une réaction","Ouvrir sa bouche et regarder sa gorge"],a:1,f:"On contrôle la respiration en regardant, écoutant et ressentant pendant 10 secondes au plus. Le pouls n'est pas fiable en situation de stress."},
+  {s:"Votre collègue saigne abondamment de l'avant-bras.",q:"Quel est le geste prioritaire ?",o:["Poser un garrot en haut du bras","Comprimer la plaie directement avec la paume de la main","Allonger la victime et surélever le membre","Appliquer une pommade antiseptique"],a:1,f:"La compression manuelle directe et ferme sur la plaie est le premier geste. Le garrot n'est utilisé qu'en cas d'impossibilité de compression directe."},
+  {s:null,q:"Quel numéro appelle-t-on pour un problème urgent de santé (malaise cardiaque, AVC) ?",o:["Le 18 — Sapeurs-pompiers","Le 15 — SAMU","Le 112 — Numéro européen","Le 114 — Sourds et malentendants"],a:1,f:"Le 15 (SAMU) est le numéro dédié aux urgences médicales. Le 112 est valable en Europe mais redirige vers le bon service."},
+  {s:"Un collègue est inconscient mais il respire normalement.",q:"Quelle position adoptez-vous ?",o:["Le laisser sur le dos, mains croisées sur la poitrine","Le mettre en position latérale de sécurité (PLS)","L'asseoir pour faciliter sa respiration","Le mettre debout en le soutenant"],a:1,f:"La PLS maintient les voies aériennes libres et évite que la victime s'étouffe en cas de vomissements. C'est le geste de survie pour une victime inconsciente qui respire."},
+  {s:"Un collègue ne répond pas et ne respire pas.",q:"Quelle est la bonne séquence d'action ?",o:["Attendre les secours sans toucher la victime","Débuter les compressions thoraciques et utiliser le DAE dès qu'il est disponible","Faire uniquement du bouche-à-bouche","Le mettre en PLS et surveiller"],a:1,f:"En arrêt cardiaque : RCP immédiate (30 compressions + 2 insufflations) + DAE le plus vite possible. Chaque minute sans RCP réduit les chances de survie de 10 %."},
+  {s:null,q:"Que signifie le sigle DAE ?",o:["Dispositif d'Aide à l'Évacuation","Défibrillateur Automatisé Externe","Dispositif d'Alerte d'Entreprise","Diagnostic Automatique des Électrodes"],a:1,f:"Le DAE analyse le rythme cardiaque et peut délivrer un choc électrique. Il est utilisable par n'importe qui — il guide vocalement l'opérateur étape par étape."},
+  {s:"Un collègue a reçu une projection de produit chimique dans les yeux.",q:"Quel est le geste d'urgence immédiat ?",o:["Poser un pansement stérile sur l'œil","Rincer abondamment à l'eau courante pendant au moins 5 minutes","Appliquer du sérum physiologique en collyre","Lui demander de garder les yeux fermés jusqu'aux secours"],a:1,f:"Le rinçage abondant et prolongé à l'eau courante est le premier geste. Il dilue et élimine le produit chimique pour limiter les dégâts."},
+  {s:null,q:"Quelle information n'est pas indispensable lors de l'appel aux secours ?",o:["La nature et le lieu de l'accident","L'heure exacte à la seconde près","Le nombre de victimes et leur état","Les gestes de secours déjà réalisés"],a:1,f:"L'heure exacte à la seconde est inutile. Ce qui compte : où, quoi, combien de victimes, leur état, les gestes réalisés et votre numéro de rappel."},
+  {s:"Un collègue se plaint d'une douleur thoracique intense.",q:"Quelle position lui imposez-vous en attendant les secours ?",o:["Allongé à plat sur le dos","Debout pour favoriser la circulation","En position demi-assise (semi-assis, dos soutenu)","En PLS sur le côté gauche"],a:2,f:"La position demi-assise réduit l'effort cardiaque et facilite la respiration. Ne jamais allonger une victime qui souffre d'un malaise cardiaque."}
+];
+
+const LETTERS=['A','B','C','D'];
+let cur=0,answers=new Array(10).fill(null),answered=new Array(10).fill(false);
+
+const ICON_CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+const ICON_X=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+const ICON_CHECK_SM=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const ICON_X_SM=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+const ICON_PREV=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+const ICON_NEXT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+const ICON_CHART=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`;
+
+function startQuiz(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('q-screen').style.display='block';
+  document.getElementById('nav-bar').style.display='flex';
+  document.getElementById('q-counter').style.display='block';
+  render();
+}
+
+function render(){
+  const d=Q[cur];
+  document.getElementById('q-n').textContent=cur+1;
+  document.getElementById('prog').style.width=((cur+(answered[cur]?1:0))/10*100)+'%';
+  const sc=document.getElementById('scenario');
+  if(d.s){sc.style.display='flex';document.getElementById('scenario-txt').textContent=d.s;}
+  else sc.style.display='none';
+  document.getElementById('q-text').textContent=d.q;
+  const ob=document.getElementById('opts');
+  ob.innerHTML=d.o.map((o,i)=>{
+    let cls='opt';
+    if(answered[cur]){
+      if(i===d.a)cls+=' correct';
+      else if(i===answers[cur])cls+=' wrong';
+    }
+    return`<button class="${cls}" onclick="pick(${i})" ${answered[cur]?'disabled':''}><span class="opt-letter">${LETTERS[i]}</span><span class="opt-txt">${o}</span></button>`;
+  }).join('');
+  const fb=document.getElementById('feedback');
+  if(answered[cur]){
+    const ok=answers[cur]===d.a;
+    fb.className='feedback-box '+(ok?'ok':'ko');
+    fb.innerHTML=(ok?ICON_CHECK:ICON_X)+`<span>${d.f}</span>`;
+  } else fb.className='feedback-box';
+  document.getElementById('dots').innerHTML=Array.from({length:10},(_,i)=>{
+    let cls='dot';
+    if(i===cur)cls+=' active';
+    else if(answered[i])cls+=answers[i]===Q[i].a?' done':' wrong-d';
+    return`<div class="${cls}"></div>`;
+  }).join('');
+  const bp=document.getElementById('btn-prev');
+  bp.style.visibility=cur>0?'visible':'hidden';
+  const bn=document.getElementById('btn-next');
+  if(cur===9){
+    const allDone=answered.every(Boolean);
+    bn.innerHTML=allDone?'Voir mes résultats '+ICON_CHART:'Dernière question '+ICON_NEXT;
+    bn.disabled=!allDone;
+  } else {
+    bn.innerHTML='Suivante '+ICON_NEXT;
+    bn.disabled=false;
+  }
+}
+
+function pick(i){
+  if(answered[cur])return;
+  answers[cur]=i;answered[cur]=true;render();
+}
+function go(dir){cur=Math.max(0,Math.min(9,cur+dir));render();}
+function nextOrFinish(){
+  if(cur===9&&answered.every(Boolean)){showScore();return;}
+  if(cur<9)go(1);
+}
+
+function showScore(){
+  document.getElementById('q-screen').style.display='none';
+  document.getElementById('nav-bar').style.display='none';
+  document.getElementById('q-counter').style.display='none';
+  document.getElementById('score-screen').style.display='block';
+  document.getElementById('prog').style.width='100%';
+  const score=answers.filter((a,i)=>a===Q[i].a).length;
+  document.getElementById('sc-num').textContent=score;
+  const t=['À revoir — des acquis insuffisants','En progression — quelques points à consolider','Acquis validés — félicitations !'];
+  const m=['Pas d\'inquiétude : la formation est justement faite pour ça. Vous repartirez avec toutes les clés pour agir efficacement en cas d\'accident.','Bonne progression ! Quelques notions méritent encore attention. Revoyez les questions manquées avec votre formateur.','Excellent résultat ! Vous maîtrisez les gestes et réflexes essentiels du Sauveteur Secouriste du Travail.'];
+  const idx=score<=4?0:score<=7?1:2;
+  document.getElementById('sc-title').textContent=t[idx];
+  document.getElementById('sc-msg').textContent=m[idx];
+  document.getElementById('review-row').innerHTML=answers.map((a,i)=>{
+    const ok=a===Q[i].a;
+    return`<div class="rv-dot ${ok?'rv-ok':'rv-ko'}">${ok?ICON_CHECK_SM:ICON_X_SM}<span>Q${i+1}</span></div>`;
+  }).join('');
+}
+
+function restart(){
+  cur=0;answers=new Array(10).fill(null);answered=new Array(10).fill(false);
+  document.getElementById('score-screen').style.display='none';
+  document.getElementById('q-screen').style.display='block';
+  document.getElementById('nav-bar').style.display='flex';
+  document.getElementById('q-counter').style.display='block';
+  render();
+}
+</script>
+</body>
+</html>
